@@ -1,4 +1,4 @@
-import { loadAppState, persistAppState, getConnectionModeLabel } from "./lib/data-service.js";
+import { loadAppState, persistAppState, getConnectionModeLabel } from "./lib/data-service.js?v=20260423-1";
 
 const welcomeScreen = document.getElementById("welcome-screen");
 const workspace = document.getElementById("workspace");
@@ -1568,22 +1568,16 @@ function openThoughtsEditor() {
   openModal();
 }
 
-function refreshAccount(accountId) {
-  const account = state.accounts.find((item) => item.id === accountId);
-  if (!account) {
-    return;
+async function refreshAccount(accountId) {
+  const result = await loadAppState();
+  state = result.state;
+  connectionMode = result.mode;
+
+  if (activeView.page === "Account Detail") {
+    activeView = { page: "Account Detail", accountId };
   }
 
-  account.signals = [
-    {
-      title: `Weekly refresh completed for ${account.name}`,
-      detail: "Current signals were refreshed for market position, reminders, and consultant talking points.",
-      sourceLabel: "Weekly Refresh",
-      sourceUrl: "#"
-    },
-    ...account.signals.slice(0, 1)
-  ];
-
+  renderQuote();
   renderPage();
 }
 
